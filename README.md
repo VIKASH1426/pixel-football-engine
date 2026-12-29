@@ -1,5 +1,7 @@
 # Pixel Football Engine
 
+[![tests](https://github.com/VIKASH1426/pixel-football-engine/actions/workflows/tests.yml/badge.svg)](https://github.com/VIKASH1426/pixel-football-engine/actions/workflows/tests.yml)
+
 A Python and Blender engine that turns a scene file into a pixel-art football animation.
 
 <p><img src="docs/images/shot.png" width="260" alt="A player charging a shot"> <img src="docs/images/frame-2.png" width="260" alt="Another frame from the benchmark scene"></p>
@@ -31,7 +33,7 @@ uv pip install --python .venv -r requirements.txt
 
 ## Tests
 
-`.venv\Scripts\python -m pytest -q` (80 tests, including a comparison with approved frames).
+`.venv\Scripts\python -m pytest -q` (80 tests, including a comparison with approved frames). The automatic run on GitHub skips that comparison, because it needs Blender.
 
 ## Limits
 
