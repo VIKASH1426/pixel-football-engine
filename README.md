@@ -43,3 +43,7 @@ uv pip install --python .venv -r requirements.txt
 Recorded sounds are CC0; see [credits](assets/sounds/CREDITS.md).
 
 Built with AI coding agents. I set the requirements, made the design decisions and approved the results.
+
+## Licence
+
+[MIT](LICENSE). The recorded sounds are CC0.
