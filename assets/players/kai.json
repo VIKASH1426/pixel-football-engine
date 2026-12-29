@@ -1,0 +1,20 @@
+{
+ "name": "KAI",
+ "number": 10,
+ "skin": "#c98a5e",
+ "hair": "spiky",
+ "hair_col": "#23203a",
+ "hair_tip": "#2fe0c8",
+ "eye": "#1fb6a6",
+ "boot": "#ff5a36",
+ "headband": "#f7f3dc",
+ "height": 1.0,
+ "bulk": 1.0,
+ "kit": "teal_sash",
+ "energy": [
+  "#1b46c9",
+  "#1fa7e8",
+  "#2ff3dc",
+  "#d9fff6"
+ ]
+}

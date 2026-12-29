@@ -1,0 +1,21 @@
+{
+ "name": "ZURI",
+ "number": 9,
+ "skin": "#4e2e20",
+ "hair": "mohawk",
+ "hair_col": "#f2c230",
+ "eye": "#2a1a14",
+ "boot": "#ff3f8e",
+ "height": 1.02,
+ "bulk": 1.02,
+ "kit": "violet_hoops",
+ "energy": [
+  "#5a18b8",
+  "#a838f0",
+  "#ffb52e",
+  "#fff4c8"
+ ],
+ "gait": {
+  "lean": 2
+ }
+}

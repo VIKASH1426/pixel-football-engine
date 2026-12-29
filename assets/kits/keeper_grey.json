@@ -1,0 +1,11 @@
+{
+ "jersey": "#5a5e6c",
+ "jersey2": "#33363f",
+ "pattern": "plain",
+ "trim": "#26282f",
+ "shorts": "#33363f",
+ "sock": "#33363f",
+ "sock2": "#5a5e6c",
+ "long_sleeve": true,
+ "gloves": "#f5f2ff"
+}

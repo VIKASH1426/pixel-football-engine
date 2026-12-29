@@ -1,0 +1,13 @@
+{
+ "name": "HALVOR",
+ "number": 1,
+ "skin": "#eebf98",
+ "hair": "bald",
+ "hair_col": "#b87a4a",
+ "eye": "#3a6a9a",
+ "boot": "#1f2a24",
+ "beard": true,
+ "height": 1.07,
+ "bulk": 1.06,
+ "kit": "lime_keeper"
+}

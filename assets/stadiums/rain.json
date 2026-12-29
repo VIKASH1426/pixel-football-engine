@@ -1,0 +1,87 @@
+{
+ "grass": "#26784a",
+ "grass2": "#358f54",
+ "line": "#f4fbe8",
+ "apron": "#26314f",
+ "concrete": "#4b4f78",
+ "seats": "#2f4fa8",
+ "wall": "#2a2c52",
+ "roof": "#20223f",
+ "accent": "#38f0d8",
+ "crowd": [
+  "#16b8a6",
+  "#0b6f8a",
+  "#f7f3dc",
+  "#d6263f",
+  "#ffb21f",
+  "#5b4fa8",
+  "#2a2c52"
+ ],
+ "crowd_mix": [
+  0.34,
+  0.14,
+  0.16,
+  0.12,
+  0.06,
+  0.09,
+  0.09
+ ],
+ "boards": [
+  [
+   "PIXEL FC",
+   "#0b2f4f",
+   "#38f0d8"
+  ],
+  [
+   "KICKBYTE",
+   "#ff5a36",
+   "#fff3d0"
+  ],
+  [
+   "NOVA ARENA",
+   "#3b1f6b",
+   "#ffd23f"
+  ],
+  [
+   "8-BIT BOOTS",
+   "#f7f3dc",
+   "#d6263f"
+  ],
+  [
+   "GOALWAVE",
+   "#0e6e63",
+   "#f7f3dc"
+  ]
+ ],
+ "sun": {
+  "rot": [
+   40,
+   8,
+   -38
+  ],
+  "energy": 2.7,
+  "angle": 3.0
+ },
+ "ambient": 0.46,
+ "weather": {
+  "type": "rain",
+  "amount": 1.0
+ },
+ "style": {
+  "sky": [
+   "#0a1020",
+   "#121b33",
+   "#1c2947",
+   "#283858",
+   "#34466a"
+  ],
+  "stars": 0,
+  "clouds": 9,
+  "haze": [
+   0.18,
+   0.22,
+   0.34
+  ],
+  "haze_max": 0.62
+ }
+}

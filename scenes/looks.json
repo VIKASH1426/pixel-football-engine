@@ -1,0 +1,7 @@
+{
+ "hero":   {"name":"KAI","number":10,"skin":"#c98a5e","hair":"spiky","hair_col":"#23203a","hair_tip":"#2fe0c8","eye":"#1fb6a6","jersey":"#16b8a6","jersey2":"#0b3f63","pattern":"sash","trim":"#f7f3dc","shorts":"#0b2f4f","sock":"#16b8a6","sock2":"#f7f3dc","boot":"#ff5a36","headband":"#f7f3dc","height":1.0,"bulk":1.0},
+ "rival_a":{"name":"BRUNO","number":4,"skin":"#e8b48c","hair":"buzz","hair_col":"#6b3f22","eye":"#3a2a20","jersey":"#d6263f","jersey2":"#7a1030","pattern":"stripes","trim":"#ffe9c9","shorts":"#f2e6d0","sock":"#d6263f","sock2":"#ffe9c9","boot":"#26222e","beard":true,"height":1.04,"bulk":1.14},
+ "rival_b":{"name":"OKORO","number":5,"skin":"#6e4128","hair":"curly","hair_col":"#1a1420","eye":"#2a1a14","jersey":"#d6263f","jersey2":"#7a1030","pattern":"stripes","trim":"#ffe9c9","shorts":"#f2e6d0","sock":"#d6263f","sock2":"#ffe9c9","boot":"#e8e4f0","height":1.03,"bulk":1.06},
+ "rival_c":{"name":"LINDQVIST","number":3,"skin":"#f0c4a0","hair":"bun","hair_col":"#e2b34a","eye":"#3b6fb5","jersey":"#d6263f","jersey2":"#7a1030","pattern":"stripes","trim":"#ffe9c9","shorts":"#f2e6d0","sock":"#d6263f","sock2":"#ffe9c9","boot":"#2f6fd6","height":1.0,"bulk":1.0},
+ "keeper": {"name":"VARGA","number":1,"skin":"#dba27a","hair":"swept","hair_col":"#3a2418","eye":"#33402a","jersey":"#ffb21f","jersey2":"#e0641a","pattern":"chevron","trim":"#2a2436","shorts":"#2a2436","sock":"#ffb21f","sock2":"#2a2436","boot":"#f5f2ff","long_sleeve":true,"gloves":"#f5f2ff","height":1.06,"bulk":1.04}
+}

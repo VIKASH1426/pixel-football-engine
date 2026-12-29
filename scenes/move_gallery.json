@@ -1,0 +1,420 @@
+{
+ "format": 1,
+ "meta": {
+  "id": "move_gallery",
+  "title": "Move library",
+  "fictional": false,
+  "fps": 30,
+  "seed": 3
+ },
+ "stadium": "day",
+ "hero": "hero",
+ "timewarp": [
+  [
+   0,
+   0
+  ],
+  [
+   32.77,
+   32.77
+  ]
+ ],
+ "players": [
+  {
+   "id": "hero",
+   "look": "zuri",
+   "path": [
+    [
+     0,
+     0,
+     20
+    ],
+    [
+     32.77,
+     0,
+     20
+    ]
+   ],
+   "heading": -60,
+   "actions": [
+    {
+     "act": "pass",
+     "t0": 0.4,
+     "dur": 0.8,
+     "hold": false
+    },
+    {
+     "act": "receive",
+     "t0": 1.55,
+     "dur": 0.7,
+     "hold": false
+    },
+    {
+     "act": "shoot",
+     "t0": 2.6,
+     "dur": 1.0,
+     "hold": false
+    },
+    {
+     "act": "volley",
+     "t0": 3.95,
+     "dur": 0.9,
+     "hold": false
+    },
+    {
+     "act": "bicycle",
+     "t0": 5.2,
+     "dur": 1.25,
+     "hold": false,
+     "out": 0.15
+    },
+    {
+     "act": "header",
+     "t0": 6.8,
+     "dur": 1.0,
+     "hold": false
+    },
+    {
+     "act": "jump",
+     "t0": 8.15,
+     "dur": 0.9,
+     "hold": false
+    },
+    {
+     "act": "hurdle",
+     "t0": 9.4,
+     "dur": 0.72,
+     "hold": false
+    },
+    {
+     "act": "stepover",
+     "t0": 10.47,
+     "dur": 0.55,
+     "hold": false
+    },
+    {
+     "act": "tackle",
+     "t0": 11.37,
+     "dur": 0.8,
+     "hold": false
+    },
+    {
+     "act": "slide",
+     "t0": 12.52,
+     "dur": 1.2,
+     "hold": false,
+     "out": 0.15
+    },
+    {
+     "act": "stumble",
+     "t0": 14.07,
+     "dur": 1.1,
+     "hold": false,
+     "out": 0.15
+    },
+    {
+     "act": "fall",
+     "t0": 15.52,
+     "dur": 1.0,
+     "hold": false,
+     "out": 0.15
+    },
+    {
+     "act": "fist_pump",
+     "t0": 16.87,
+     "dur": 0.9,
+     "hold": false
+    },
+    {
+     "act": "point_sky",
+     "t0": 18.12,
+     "dur": 1.4,
+     "hold": false
+    },
+    {
+     "act": "aeroplane",
+     "t0": 19.87,
+     "dur": 2.5,
+     "hold": false
+    },
+    {
+     "act": "knee_slide",
+     "t0": 22.72,
+     "dur": 2.4,
+     "hold": false
+    },
+    {
+     "act": "despair",
+     "t0": 25.47,
+     "dur": 1.6,
+     "hold": false
+    }
+   ]
+  },
+  {
+   "id": "gk",
+   "look": "halvor",
+   "keeper": true,
+   "path": [
+    [
+     0,
+     0,
+     50.5
+    ],
+    [
+     32.77,
+     0,
+     50.5
+    ]
+   ],
+   "heading": -90,
+   "actions": [
+    {
+     "act": "dive",
+     "t0": 27.62,
+     "dur": 0.95,
+     "hold": false,
+     "out": 0.15
+    },
+    {
+     "act": "catch",
+     "t0": 28.92,
+     "dur": 0.9,
+     "hold": false,
+     "out": 0.15
+    },
+    {
+     "act": "save_high",
+     "t0": 30.17,
+     "dur": 1.0,
+     "hold": false
+    },
+    {
+     "act": "spread",
+     "t0": 31.52,
+     "dur": 0.9,
+     "hold": false
+    }
+   ]
+  }
+ ],
+ "ball": [
+  {
+   "type": "loose",
+   "t": 0,
+   "vel": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "camera": [
+  {
+   "t0": 0,
+   "t1": 27.22,
+   "pos_anchor": "hero",
+   "key_light": [
+    -40,
+    45
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      0.6,
+      -5.6,
+      2.0
+     ],
+     "aim": [
+      0,
+      0,
+      1.0
+     ],
+     "fov": 38
+    }
+   ]
+  },
+  {
+   "t0": 27.22,
+   "t1": 32.77,
+   "pos_anchor": "gk",
+   "key_light": [
+    -40,
+    45
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      -0.6,
+      -7.4,
+      2.0
+     ],
+     "aim": [
+      -0.9,
+      0,
+      1.1
+     ],
+     "fov": 44
+    }
+   ]
+  }
+ ],
+ "fx": [
+  {
+   "type": "caption",
+   "t": 0.3,
+   "dur": 1.0,
+   "text": "PASS",
+   "y": 0.16
+  },
+  {
+   "type": "caption",
+   "t": 1.45,
+   "dur": 0.9,
+   "text": "RECEIVE",
+   "y": 0.16
+  },
+  {
+   "type": "caption",
+   "t": 2.5,
+   "dur": 1.2,
+   "text": "SHOOT",
+   "y": 0.16
+  },
+  {
+   "type": "caption",
+   "t": 3.85,
+   "dur": 1.1,
+   "text": "VOLLEY",
+   "y": 0.16
+  },
+  {
+   "type": "caption",
+   "t": 5.1,
+   "dur": 1.45,
+   "text": "BICYCLE",
+   "y": 0.16
+  },
+  {
+   "type": "caption",
+   "t": 6.7,
+   "dur": 1.2,
+   "text": "HEADER",
+   "y": 0.16
+  },
+  {
+   "type": "caption",
+   "t": 8.05,
+   "dur": 1.1,
+   "text": "JUMP",
+   "y": 0.16
+  },
+  {
+   "type": "caption",
+   "t": 9.3,
+   "dur": 0.92,
+   "text": "HURDLE",
+   "y": 0.16
+  },
+  {
+   "type": "caption",
+   "t": 10.37,
+   "dur": 0.75,
+   "text": "STEPOVER",
+   "y": 0.16
+  },
+  {
+   "type": "caption",
+   "t": 11.27,
+   "dur": 1.0,
+   "text": "TACKLE",
+   "y": 0.16
+  },
+  {
+   "type": "caption",
+   "t": 12.42,
+   "dur": 1.4,
+   "text": "SLIDE",
+   "y": 0.16
+  },
+  {
+   "type": "caption",
+   "t": 13.97,
+   "dur": 1.3,
+   "text": "STUMBLE",
+   "y": 0.16
+  },
+  {
+   "type": "caption",
+   "t": 15.42,
+   "dur": 1.2,
+   "text": "FALL",
+   "y": 0.16
+  },
+  {
+   "type": "caption",
+   "t": 16.77,
+   "dur": 1.1,
+   "text": "FIST PUMP",
+   "y": 0.16
+  },
+  {
+   "type": "caption",
+   "t": 18.02,
+   "dur": 1.6,
+   "text": "POINT SKY",
+   "y": 0.16
+  },
+  {
+   "type": "caption",
+   "t": 19.77,
+   "dur": 2.7,
+   "text": "AEROPLANE",
+   "y": 0.16
+  },
+  {
+   "type": "caption",
+   "t": 22.62,
+   "dur": 2.6,
+   "text": "KNEE SLIDE",
+   "y": 0.16
+  },
+  {
+   "type": "caption",
+   "t": 25.37,
+   "dur": 1.8,
+   "text": "DESPAIR",
+   "y": 0.16
+  },
+  {
+   "type": "caption",
+   "t": 27.52,
+   "dur": 1.15,
+   "text": "DIVE",
+   "y": 0.16
+  },
+  {
+   "type": "caption",
+   "t": 28.82,
+   "dur": 1.1,
+   "text": "CATCH",
+   "y": 0.16
+  },
+  {
+   "type": "caption",
+   "t": 30.07,
+   "dur": 1.2,
+   "text": "SAVE HIGH",
+   "y": 0.16
+  },
+  {
+   "type": "caption",
+   "t": 31.42,
+   "dur": 1.1,
+   "text": "SPREAD",
+   "y": 0.16
+  }
+ ]
+}

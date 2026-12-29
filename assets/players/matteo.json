@@ -1,0 +1,19 @@
+{
+ "name": "MATTEO",
+ "number": 7,
+ "skin": "#e2ac82",
+ "hair": "long",
+ "hair_col": "#5a3420",
+ "eye": "#4a7a3a",
+ "boot": "#f4f4f8",
+ "height": 1.0,
+ "bulk": 0.97,
+ "beard": true,
+ "kit": "violet_hoops",
+ "energy": [
+  "#0f7a3a",
+  "#2fc05a",
+  "#9cff5a",
+  "#f2ffd8"
+ ]
+}

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moment editor</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--night:#1f1d42;--stand:#2c2a5c;--rail:#474487;--chalk:#f7f3dc;--dim:#b5b1d6;--lamp:#ffc42e;--red:#ff7a6b;--grass:#2f9a4b;--grass2:#2a8c44}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--chalk);font:15px/1.4 Bahnschrift,"DIN Alternate","Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit;background:var(--stand);border:1px solid var(--rail);padding:5px 9px;border-radius:3px}
+button{cursor:pointer}button:hover{border-color:var(--lamp)}button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--lamp);border-color:var(--lamp);color:#1f1d42;font-weight:600}
+button.on{border-color:var(--lamp);color:var(--lamp)}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+input[type=number]{width:5.2em}input[type=checkbox]{accent-color:var(--lamp)}
+h1{font-size:19px;margin:0;font-weight:600}h2{font-size:16px;margin:0 0 8px;font-weight:600}
+header{display:flex;gap:10px;align-items:center;padding:10px 16px;border-bottom:3px solid var(--grass);flex-wrap:wrap}
+header .gap{flex:1}
+main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr);gap:16px;padding:14px 16px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.screen{position:relative;background:#000;aspect-ratio:16/9;width:100%}
+.screen>*{position:absolute;inset:0;width:100%;height:100%;border:0}
+#over{cursor:crosshair}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.row label{display:flex;gap:6px;align-items:center;color:var(--dim)}
+#line{width:100%;height:92px;display:block;margin-top:8px;cursor:ew-resize;touch-action:none}
+#pitch{width:100%;display:block;touch-action:none;cursor:crosshair}
+.say{color:var(--dim);margin:6px 0;max-width:70ch}.say.bad,#toast.bad{color:var(--red)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:8px;align-items:center;padding:5px 6px;border-left:4px solid transparent}
+li.sel{border-left-color:var(--lamp);background:var(--stand)}
+li .grow{flex:1;min-width:0}li button{padding:2px 8px}
+.swatch{width:18px;height:18px;display:inline-block;border:1px solid #0006;flex:none}
+#home{max-width:640px;margin:7vh auto;padding:0 16px}#home li button{flex:1;text-align:left;padding:9px 12px}
+fieldset{border:0;padding:0;margin:26px 0 0}legend{font-size:16px;font-weight:600;padding:0;margin-bottom:6px}
+#home input,#home select{width:100%}#home label{display:block;margin:9px 0;color:var(--dim)}
+section{margin-top:16px}
+#toast{position:fixed;left:16px;bottom:16px;max-width:60ch;background:var(--stand);border:1px solid var(--rail);padding:9px 14px}
+#toast:empty{display:none}
+progress{accent-color:var(--lamp);width:170px}
+dialog{background:var(--night);color:var(--chalk);border:1px solid var(--rail);padding:14px}dialog video{height:min(76vh,860px);display:block}
+[hidden]{display:none!important}
+</style>
+<div id="home" hidden>
+  <h1>Rebuild a football moment</h1>
+  <p class="say">Work out where everyone was, then turn it into an animation.</p>
+  <ul id="list"></ul>
+  <form id="new"><fieldset><legend>Start a new one</legend>
+    <label>Title<input name="title" required maxlength="80" placeholder="Zidane volley, 2002 final"></label>
+    <label>YouTube link<input name="link" placeholder="https://www.youtube.com/watch?v=…"></label>
+    <label>or a video file you may use, from the refs folder<select name="video"><option value="">None</option></select></label>
+    <p class="say">YouTube videos play here in YouTube's own player and you place the players by hand. Video files can be tracked automatically.</p>
+    <button class="go">Create moment</button></fieldset></form>
+</div>
+<div id="edit" hidden>
+<header><button id="back">All moments</button><h1 id="title"></h1><span class="gap"></span>
+  <progress id="bar" max="1" hidden></progress><span id="jobmsg" class="say"></span>
+  <button id="watch" hidden>Watch preview</button><button id="make" class="go">Make preview</button></header>
+<main>
+ <div>
+  <div class="screen" id="screen"></div>
+  <div class="row">
+    <button id="play">Play</button><button data-step="-1">Back 1 s</button><button data-step="-.1">Back 0.1 s</button><button data-step=".1">On 0.1 s</button><button data-step="1">On 1 s</button>
+    <label>Speed<select id="speed"><option value="1">Full</option><option value=".5">Half</option><option value=".25">Quarter</option></select></label>
+    <strong id="now"></strong>
+  </div>
+  <canvas id="line" tabindex="0" aria-label="Timeline. Arrow keys move by a tenth of a second."></canvas>
+  <div class="row">
+    <button id="setA">Start here</button><button id="setB">End here</button><span id="range"></span>
+    <span id="fileTools" class="row" style="margin:0"><button id="track">Track players</button><button id="lm">Mark the pitch</button></span>
+  </div>
+  <p class="say" id="help"></p>
+  <section><h2>What happens</h2>
+   <div class="row"><select id="evType" aria-label="What happens"></select><select id="evTo" aria-label="Pass to"></select>
+     <select id="evTarget" aria-label="Where the shot goes"></select><select id="evResult" aria-label="Result"><option value="goal">Goal</option><option value="saved">Saved</option><option value="wide">Wide</option></select>
+     <label><input type="checkbox" id="evLeft">Left foot or left side</label><button id="evAdd">Add at this time</button></div>
+   <ul id="events"></ul></section>
+ </div>
+ <div>
+  <canvas id="pitch" aria-label="Pitch map"></canvas>
+  <p class="say" id="pitchSay"></p>
+  <section><h2>Players</h2><ul id="players"></ul><div class="row"><button id="addP">Add player</button></div></section>
+  <section id="who" hidden><h2 id="whoName"></h2>
+   <div class="row"><label>Name<input id="pName" maxlength="24" size="12"></label><label>Number<input id="pNum" type="number" min="1" max="99"></label></div>
+   <div class="row"><label>Look<select id="pLook"></select></label><label>Kit<select id="pKit"></select></label></div>
+   <div class="row"><label><input type="checkbox" id="pHero">Star of the moment</label><label><input type="checkbox" id="pGk">Goalkeeper</label></div>
+   <div class="row"><button id="pJoin">Join a track</button><button id="pUnmark">Remove nearest mark</button><button id="pDel">Remove player</button></div></section>
+  <section><label class="row" style="color:var(--dim)">Stadium<select id="stadium"></select></label></section>
+ </div>
+</main></div>
+<div id="toast" role="status"></div>
+<dialog id="dlg"><div class="row"><button id="dlgX">Close</button></div><video id="dlgV" controls loop></video></dialog>
+<script>
+const $=q=>document.getElementById(q),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e}
+let S,M,A,W={paths:{}},sel=null,mode=null,landmark=null,V,saveT,undo=[]
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),r2=v=>Math.round(v*100)/100
+async function api(u,method='GET',body){const r=await fetch('/api/'+u,method=='GET'?{}:{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})})
+  const j=await r.json().catch(()=>({detail:'The studio did not answer.'}));if(!r.ok){const e=Error(j.detail);e.status=r.status;throw e}return j}
+let tT;function say(m,bad){$('toast').textContent=m;$('toast').className=bad?'bad':'';clearTimeout(tT);if(!bad)tT=setTimeout(()=>$('toast').textContent='',5000)}
+const guard=f=>async(...a)=>{try{await f(...a)}catch(e){say(e.message||String(e),true)}}
+
+// ---- video: a file, or YouTube's own player. Same four operations.
+function fileVideo(){const v=el('video',{src:'/api/video/'+encodeURIComponent(M.source.name),muted:true,playsInline:true,preload:'auto'}),c=el('canvas',{id:'over'})
+  $('screen').replaceChildren(v,c);v.currentTime=M.t0
+  v.onerror=()=>say('The browser cannot play this file. Convert it to MP4 (H.264) and try again.',true)
+  return{time:()=>v.currentTime,seek:t=>v.currentTime=t,play:()=>v.play(),pause:()=>v.pause(),paused:()=>v.paused,rate:r=>v.playbackRate=r,over:c,length:()=>v.duration||1e9}}
+function tubeVideo(){return new Promise(ok=>{const d=el('div',{id:'yt'});$('screen').replaceChildren(d)
+  const go=()=>{const p=new YT.Player('yt',{videoId:M.source.video,playerVars:{playsinline:1,rel:0,start:Math.floor(M.t0),origin:location.origin},events:{
+    onReady(){let want=null,since=0   // YouTube reports the old time for a while after a jump, so trust the time we asked for
+      const time=()=>{const t=p.getCurrentTime();if(want!=null&&(p.getPlayerState()==1&&Math.abs(t-want)<1||Date.now()-since>4000&&Math.abs(t-want)>.3))want=null;return want??t}
+      ok({time,seek:t=>{want=t;since=Date.now();p.seekTo(t,true)},play:()=>{want=null;p.playVideo()},pause:()=>p.pauseVideo(),paused:()=>p.getPlayerState()!=1,rate:r=>p.setPlaybackRate(r),length:()=>p.getDuration()||1e9})},
+    onError(e){const no=[101,150,153].includes(e.data);say(no?'The owner of this video does not allow it to play outside YouTube. Try another upload of the same moment.':'YouTube cannot play this video. Check the link.',true);ok(null)}}})}
+  if(window.YT?.Player)return go();window.onYouTubeIframeAPIReady=go
+  const s=el('script',{src:'https://www.youtube.com/iframe_api'});s.onerror=()=>{say('YouTube could not be reached. Check your internet connection.',true);ok(null)};document.head.append(s)})}
+
+// ---- state
+const P=id=>M.players.find(p=>p.id==id),look=p=>({...S.looks[p.look],...S.kits[p.kit||S.looks[p.look].kit]})
+const label=p=>p.name||S.looks[p.look].name
+const now=()=>clamp(V?V.time():M.t0,0,1e6)
+function at(id,t){const r=W.paths[id];if(!r||!r.length)return null;const x=clamp((t-r[0][0])/.1,0,r.length-1),i=Math.floor(x),j=Math.min(i+1,r.length-1),k=x-i
+  return{x:r[i][1]+(r[j][1]-r[i][1])*k,y:r[i][2]+(r[j][2]-r[i][2])*k,err:r[i][3],src:r[i][4]}}
+let seq=0
+function changed(){lists();clearTimeout(saveT);saveT=setTimeout(guard(save),250)}
+async function save(){clearTimeout(saveT);const n=++seq,w=await api('moments/'+M.id,'PUT',M);if(n==seq){W=w;lists()}}
+function remember(){undo.push(JSON.stringify(M));if(undo.length>60)undo.shift()}
+function back(){if(!undo.length)return say('Nothing to undo.');M=JSON.parse(undo.pop());if(!P(sel))sel=null;changed();say('Undone.')}
+
+function lists(){
+  $('range').textContent=`${M.t0.toFixed(1)} to ${M.t1.toFixed(1)} s`
+  $('players').replaceChildren(...M.players.map(p=>{const w=W.paths[p.id],b=el('button',{textContent:label(p),className:'grow',onclick(){sel=p.id;mode=null;lists()}})
+    const e=w?w.map(r=>r[3]).sort((a,b)=>a-b)[w.length>>1]:0
+    const li=el('li',{className:p.id==sel?'sel':''},el('span',{className:'swatch',style:`background:${look(p).jersey}`}),b,el('span',{className:'say',style:'margin:0',textContent:(M.hero==p.id?'star, ':'')+(w?`about ±${e.toFixed(1)} m`:'not placed yet')}));return li}))
+  const p=P(sel);$('who').hidden=!p
+  if(p){$('whoName').textContent=label(p);if(document.activeElement!=$('pName'))$('pName').value=p.name||'';$('pNum').value=p.number||'';$('pLook').value=p.look;$('pKit').value=p.kit||'';$('pHero').checked=M.hero==p.id;$('pGk').checked=!!p.keeper
+    $('pJoin').className=mode=='join'?'on':'';$('pJoin').hidden=!A}
+  const t=$('evTo').value;$('evTo').replaceChildren(...M.players.filter(q=>q.id!=sel).map(q=>el('option',{value:q.id,textContent:'to '+label(q)})));if([...$('evTo').options].some(o=>o.value==t))$('evTo').value=t
+  $('events').replaceChildren(...M.events.sort((a,b)=>a.t-b.t).map((e,i)=>el('li',{},el('button',{textContent:e.t.toFixed(2)+' s',onclick:()=>V?.seek(e.t)}),
+    el('span',{className:'grow',textContent:`${P(e.player)?label(P(e.player)):'?'}: ${words(e.type)}${e.to&&P(e.to)?' to '+label(P(e.to)):''}${e.target?`, ${e.target}, ${e.result}`:''}${e.left?', left':''}`}),
+    el('button',{textContent:'Remove',onclick(){remember();M.events.splice(i,1);changed()}}))))
+  $('evAdd').disabled=!sel;$('stadium').value=M.stadium
+  $('lm').className=mode=='landmark'?'on':'';$('lm').textContent=M.landmarks.length?`Mark the pitch (${M.landmarks.length})`:'Mark the pitch'
+  const h=mode=='landmark'?(landmark?`Now click the ${landmark} in the video. Right-click a yellow cross to remove it.`:'Pick a yellow point on the pitch map, then click the same point in the video. You need at least 4, not all on one line. They may be on different frames. For a long shot, mark 4 near the start and 4 near the end.')
+   :mode=='join'?`Click the box that is also ${label(p)}. Use this when the computer lost them and started a new box.`
+   :M.source.kind=='youtube'?(M.players.length?'Pause, choose a player, then click where they are on the pitch map. Every half second is usually enough.':'Find the moment, press "Start here" and "End here", then add a player.')
+   :!A?'Choose up to 40 seconds of one continuous shot, then press "Track players".'
+   :M.landmarks.length<4?'Click a box to make that person a player. Then press "Mark the pitch" so the studio knows where they are standing.':'Click a box to make that person a player. Drag players on the pitch map to correct them.'
+  $('help').textContent=h
+  $('pitchSay').textContent=W.problem||(W.click_error_px!=null?`Pitch marks fit the picture to ${W.click_error_px} pixels${W.click_error_px>12?'. That is poor: check the marks.':'.'}`:'The goal being attacked is at the top.');$('pitchSay').className='say'+(W.problem?' bad':'')
+  evShow()}
+const words=t=>({touch:'gets the ball',save_high:'high save',point_sky:'points to the sky',spread:'spreads to block',stumble:'is beaten and sits down'}[t]||t.replace(/_/g,' '))
+function evShow(){const t=$('evType').value;$('evTo').hidden=!['pass','cross'].includes(t);$('evTarget').hidden=$('evResult').hidden=!['shot','chip','header','volley','bicycle'].includes(t)}
+
+// ---- pitch map
+const pc=$('pitch'),Y0=-8,Y1=56,X=37;let scale=1,drag=null,hover=null
+const px=(x,y)=>[(x+X)*scale,(Y1-y)*scale],un=(u,v)=>[u/scale-X,Y1-v/scale]
+const evp=(c,e)=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+function fit(c,w,h){const d=devicePixelRatio||1;if(c.width!=Math.round(w*d)||c.height!=Math.round(h*d)){c.width=w*d;c.height=h*d}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return g}
+function drawPitch(){const w=pc.clientWidth;scale=w/(2*X);const h=(Y1-Y0)*scale;pc.style.height=h+'px';const g=fit(pc,w,h),t=now()
+  for(let i=0;i<13;i++){g.fillStyle=i%2?'#2f9a4b':'#2a8c44';const[a,b]=px(-X,52.5-i*5.25);g.fillRect(0,i?b:0,w,5.25*scale+(i?1:b+99))}
+  g.strokeStyle='#f7f3dccc';g.lineWidth=1.5;const box=(a,b,c,d)=>{const p=px(a,b),q=px(c,d);g.strokeRect(p[0],p[1],q[0]-p[0],q[1]-p[1])}
+  box(-34,52.5,34,-20);box(-20.16,52.5,20.16,36);box(-9.16,52.5,9.16,47);g.lineWidth=4;box(-3.66,52.5,3.66,52.6);g.lineWidth=1.5
+  const arc=(x,y,r,a,b)=>{g.beginPath();g.arc(...px(x,y),r*scale,a,b);g.stroke()};arc(0,0,9.15,0,7);arc(0,41.5,9.15,.644,Math.PI-.644)
+  g.beginPath();g.moveTo(...px(-34,0));g.lineTo(...px(34,0));g.stroke();g.fillStyle='#f7f3dc';g.fillRect(px(0,41.5)[0]-2,px(0,41.5)[1]-2,4,4)
+  if(mode=='landmark'){for(const[n,l]of Object.entries(S.landmarks)){const[a,b]=px(l[0],l[1]+l[2]*.9),done=M.landmarks.some(q=>q.name==n);g.fillStyle=n==landmark?'#fff':done?'#7a6a20':'#ffc42e';g.beginPath();g.arc(a,b,n==landmark?7:5,0,7);g.fill();g.strokeStyle='#1f1d42';g.stroke()}
+    if(hover){g.font='15px Bahnschrift';const tw=g.measureText(hover).width;const[a,b]=px(...S.landmarks[hover]),x=clamp(a-tw/2,4,w-tw-8);g.fillStyle='#1f1d42';g.fillRect(x-5,b+10,tw+10,22);g.fillStyle='#f7f3dc';g.fillText(hover,x,b+26)}return}
+  for(const p of M.players){const r=W.paths[p.id];if(!r)continue;const s=p.id==sel;g.lineWidth=s?2.5:1;g.strokeStyle=look(p).jersey;g.globalAlpha=s?1:.5;g.beginPath();r.forEach((q,i)=>g[i?'lineTo':'moveTo'](...px(q[1],q[2])));g.stroke();g.globalAlpha=1
+    if(s)for(const m of p.marks){const[a,b]=px(m[1],m[2]);g.fillStyle='#f7f3dc';g.fillRect(a-3,b-3,6,6)}}
+  for(const p of M.players){const q=drag?.id==p.id?drag:at(p.id,t);if(!q)continue;const[a,b]=px(q.x,q.y),k=look(p),s=p.id==sel
+    if(q.src==2||q.err>2){g.strokeStyle='#f7f3dc88';g.setLineDash([3,3]);g.lineWidth=1;g.beginPath();g.arc(a,b,Math.max(q.err||0,2)*scale,0,7);g.stroke();g.setLineDash([])}
+    g.fillStyle='#0005';g.fillRect(a-8,b+7,18,4);g.fillStyle=k.jersey;g.fillRect(a-9,b-10,18,18);g.fillStyle=k.jersey2;g.fillRect(a-9,b+3,18,5);g.lineWidth=s?3:1.5;g.strokeStyle=s?'#ffc42e':'#1f1d42';g.strokeRect(a-9,b-10,18,18)
+    g.font='600 12px Bahnschrift';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#1f1d42';const n=String(p.number||k.number);g.strokeText(n,a,b+3);g.fillStyle='#fff';g.fillText(n,a,b+3)
+    g.font='13px Bahnschrift';const l=label(p);g.strokeText(l,a,b-15);g.fillText(l,a,b-15);g.textAlign='left'}}
+pc.onpointerdown=e=>{const[u,v]=evp(pc,e)
+  if(mode=='landmark'){landmark=nearL(u,v);lists();return}
+  let hit=null,d=16;for(const p of M.players){const q=at(p.id,now());if(!q)continue;const[a,b]=px(q.x,q.y),k=Math.hypot(a-u,b-v);if(k<d){d=k;hit=p.id}}
+  V?.pause();if(hit&&hit!=sel){sel=hit;mode=null;lists()}
+  if(!sel)return say('Add or choose a player first.')
+  const[x,y]=un(u,v);drag={id:sel,x,y,u,v,moved:!hit};pc.setPointerCapture(e.pointerId)}
+pc.onpointermove=e=>{const[u,v]=evp(pc,e);if(mode=='landmark'){hover=nearL(u,v);return}if(drag){[drag.x,drag.y]=un(u,v);if(Math.hypot(u-drag.u,v-drag.v)>3)drag.moved=true}}
+pc.onpointerup=()=>{if(!drag)return;const d=drag;drag=null;if(d.moved)mark(d.id,d.x,d.y)}
+pc.onpointerleave=()=>hover=null
+const nearL=(u,v)=>{let n=null,d=22;for(const[k,l]of Object.entries(S.landmarks)){const[a,b]=px(l[0],l[1]+l[2]*.9),q=Math.hypot(a-u,b-v);if(q<d){d=q;n=k}}return n}
+function mark(id,x,y){const t=r2(now());if(t<M.t0-.05||t>M.t1+.05)return say('This time is outside the start and end you chose.',true);remember();const p=P(id);p.marks=p.marks.filter(m=>Math.abs(m[0]-t)>.08);p.marks.push([clamp(t,M.t0,M.t1),r2(clamp(x,-36,36)),r2(clamp(y,-52,55))]);p.marks.sort((a,b)=>a[0]-b[0])
+  if(!A&&!p.tracks.length){W.paths[id]=quick(p)}changed()}
+function quick(p){const r=[];for(let t=M.t0;t<=M.t1+1e-6;t+=.1){let i=p.marks.findIndex(m=>m[0]>=t);if(i<0)i=p.marks.length-1;const b=p.marks[i],a=p.marks[Math.max(i-1,0)],k=b[0]>a[0]?clamp((t-a[0])/(b[0]-a[0]),0,1):0;r.push([t,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k,1,1])}return r}
+
+// ---- boxes over the video file
+const boxes=t=>{if(!A)return[];const f=Math.round((t-A.t0)*A.fps),o=[];for(const k of A.tracks){const i=bin(k.f,f);if(i>=0)o.push({k,b:k.b[i]})}return o}
+const bin=(a,v)=>{let l=0,h=a.length-1;while(l<=h){const m=l+h>>1;if(a[m]==v)return m;a[m]<v?l=m+1:h=m-1}return -1}
+function drawOver(){const c=V?.over;if(!c)return;const w=c.clientWidth,h=c.clientHeight,g=fit(c,w,h);g.clearRect(0,0,w,h);if(!A)return;const s=w/A.size[0],t=now(),hov=mode!='landmark'&&over&&hitBox(over[0]/s,over[1]/s,t);if(hov){g.fillStyle='#ffc42e44';g.fillRect(hov.b[0]*s,hov.b[1]*s,(hov.b[2]-hov.b[0])*s,(hov.b[3]-hov.b[1])*s)}
+  for(const{k,b}of boxes(t)){const p=M.players.find(q=>q.tracks.includes(k.id));g.lineWidth=p?3:1.5;g.strokeStyle=p?.id==sel&&p?'#ffc42e':p?look(p).jersey:'#f7f3dcaa';g.strokeRect(b[0]*s,b[1]*s,(b[2]-b[0])*s,(b[3]-b[1])*s)
+    if(p){g.font='600 14px Bahnschrift';g.lineWidth=3;g.strokeStyle='#1f1d42';g.strokeText(label(p),b[0]*s,b[1]*s-5);g.fillStyle='#fff';g.fillText(label(p),b[0]*s,b[1]*s-5)}}
+  const f=Math.round((t-A.t0)*A.fps),q=A.ball.find(q=>q[0]==f);if(q){g.strokeStyle='#ff5ad0';g.lineWidth=2;g.beginPath();g.arc(q[1]*s,q[2]*s,10,0,7);g.stroke()}
+  if(mode=='landmark')for(const l of M.landmarks)if(Math.abs(l.t-t)<.02){const x=l.u*s,y=l.v*s;g.strokeStyle='#ffc42e';g.lineWidth=2;g.beginPath();g.moveTo(x-8,y);g.lineTo(x+8,y);g.moveTo(x,y-8);g.lineTo(x,y+8);g.stroke();g.fillStyle='#ffc42e';g.font='13px Bahnschrift';g.fillText(l.name,x+9,y-6)}}
+let over=null;const hitBox=(u,v,t)=>boxes(t).filter(({b})=>u>b[0]&&u<b[2]&&v>b[1]&&v<b[3]).sort((a,b)=>Math.abs((a.b[0]+a.b[2])/2-u)/(a.b[2]-a.b[0])-Math.abs((b.b[0]+b.b[2])/2-u)/(b.b[2]-b.b[0]))[0]
+const snap=t=>A?A.t0+Math.round((t-A.t0)*A.fps)/A.fps:t
+function overClick(e){V.pause();const[u,v]=evp(V.over,e),s=V.over.clientWidth/(A?.size[0]||1),t=now()
+  if(!A)return say('Track the players first.')
+  if(mode=='landmark'){if(e.button==2){const i=M.landmarks.findIndex(l=>Math.abs(l.t-t)<.02&&Math.hypot(l.u*s-u,l.v*s-v)<14);if(i>=0){remember();M.landmarks.splice(i,1);changed()}return}
+    if(!landmark)return say('First pick a yellow point on the pitch map.');remember();const T=r2(snap(t)*100)/100;M.landmarks=M.landmarks.filter(l=>!(l.name==landmark&&Math.abs(l.t-T)<.02));M.landmarks.push({t:T,name:landmark,u:r2(u/s),v:r2(v/s)});landmark=null;return changed()}
+  if(e.button)return
+  const hit=hitBox(u/s,v/s,t);if(!hit)return
+  const own=M.players.find(p=>p.tracks.includes(hit.k.id))
+  if(mode=='join'){remember();if(own)own.tracks=own.tracks.filter(i=>i!=hit.k.id);P(sel).tracks.push(hit.k.id);mode=null;return changed()}
+  if(own){sel=own.id;return lists()}
+  addPlayer([hit.k.id],hit.k.colour)}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),far=(a,b)=>rgb(a).reduce((s,v,i)=>s+(v-rgb(b)[i])**2,0)
+function addPlayer(tracks=[],colour){remember();let n=1;while(P('p'+n))n++
+  const used=M.players.map(p=>p.look),free=Object.keys(S.looks).filter(l=>!used.includes(l)),p={id:'p'+n,look:free[0]||Object.keys(S.looks)[0],tracks,marks:[]}
+  if(colour)p.kit=Object.keys(S.kits).sort((a,b)=>far(S.kits[a].jersey,colour)-far(S.kits[b].jersey,colour))[0]
+  M.players.push(p);if(!M.hero)M.hero=p.id;sel=p.id;changed()}
+
+// ---- timeline
+const lc=$('line');let span=[0,10]
+function drawLine(){const w=lc.clientWidth,h=lc.clientHeight,g=fit(lc,w,h),pad=Math.max((M.t1-M.t0)*.15,1.5),t=now();if(!lineDrag){span=[Math.max(0,Math.min(M.t0-pad,t-.5)),Math.max(M.t1+pad,t+.5)]}
+  const x=v=>(v-span[0])/(span[1]-span[0])*w;g.fillStyle='#2c2a5c';g.fillRect(0,0,w,h);g.fillStyle='#474487';g.fillRect(x(M.t0),0,x(M.t1)-x(M.t0),h)
+  if(A){g.fillStyle='#ff7a6b';A.agree.forEach((a,i)=>{if(a<.45)g.fillRect(x(A.t0+i/A.fps),h-4,3,4)})}
+  g.fillStyle='#b5b1d6';g.font='12px Bahnschrift';const st=[.5,1,2,5,10,30].find(s=>(span[1]-span[0])/s<14)||60;for(let s=Math.ceil(span[0]/st)*st;s<span[1];s+=st){g.fillRect(x(s),0,1,6);g.fillText(+s.toFixed(1)+' s',x(s)+3,13)}
+  const p=P(sel),r=p&&W.paths[sel];if(r)for(const q of r){g.fillStyle=['#5fd07c','#f7f3dc','#8a86bd'][q[4]];g.fillRect(x(q[0]),24,Math.ceil(w/(span[1]-span[0])*.1),8)}
+  if(p)for(const m of p.marks){g.fillStyle='#f7f3dc';g.fillRect(x(m[0])-3,20,6,16)}
+  M.events.forEach((e,i)=>{const q=P(e.player);g.fillStyle=q?look(q).jersey:'#fff';g.fillRect(x(e.t)-2,44,4,30);g.fillStyle='#f7f3dc';g.fillText(words(e.type),x(e.t)+5,55+i%2*17)})
+  g.fillStyle='#ffc42e';g.fillRect(x(t)-1,0,2,h)}
+let lineDrag=false;const goTo=e=>V?.seek(Math.max(0,span[0]+evp(lc,e)[0]/lc.clientWidth*(span[1]-span[0])))
+lc.onpointerdown=e=>{lineDrag=true;lc.setPointerCapture(e.pointerId);V?.pause();goTo(e)};lc.onpointermove=e=>lineDrag&&goTo(e);lc.onpointerup=()=>lineDrag=false
+
+// ---- controls
+const step=d=>{V?.pause();V?.seek(clamp(now()+d,0,V.length()))}
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>step(+b.dataset.step))
+$('play').onclick=()=>V&&(V.paused()?V.play():V.pause());$('speed').onchange=e=>V?.rate(+e.target.value)
+addEventListener('keydown',e=>{if($('edit').hidden||/INPUT|SELECT/.test(e.target.tagName))return;if(e.ctrlKey&&e.key=='z'){e.preventDefault();back()}else if(e.key=='ArrowLeft'){e.preventDefault();step(e.shiftKey?-1:-.1)}else if(e.key=='ArrowRight'){e.preventDefault();step(e.shiftKey?1:.1)}else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();$('play').click()}})
+$('setA').onclick=()=>{remember();M.t0=r2(now());if(M.t1<=M.t0)M.t1=r2(M.t0+8);changed()}
+$('setB').onclick=()=>{if(now()<=M.t0)return say('The end must be after the start.',true);remember();M.t1=r2(now());changed()}
+$('track').onclick=guard(async()=>{if(A&&M.players.some(p=>p.tracks.length)&&!confirm('Track again? Boxes get new numbers, so players must be matched to boxes again. Hand-placed marks stay.'))return
+  if(A){remember();M.players.forEach(p=>p.tracks=[])}await save();await api(`moments/${M.id}/analyse`,'POST');poll()})
+$('lm').onclick=()=>{mode=mode=='landmark'?null:'landmark';landmark=null;V?.pause();lists()}
+$('addP').onclick=()=>addPlayer()
+const edit=(i,f)=>$(i).onchange=e=>{remember();f(P(sel),e.target);changed()}
+edit('pName',(p,e)=>p.name=e.value.trim()||undefined);edit('pNum',(p,e)=>p.number=+e.value||undefined);edit('pLook',(p,e)=>p.look=e.value);edit('pKit',(p,e)=>p.kit=e.value||undefined)
+edit('pHero',(p,e)=>{M.hero=e.checked?p.id:null});edit('pGk',(p,e)=>p.keeper=e.checked)
+$('stadium').onchange=e=>{remember();M.stadium=e.target.value;changed()}
+$('pJoin').onclick=()=>{mode=mode=='join'?null:'join';lists()}
+$('pUnmark').onclick=()=>{const p=P(sel);if(!p.marks.length)return say('This player has no hand-placed marks.');remember();const t=now();p.marks.splice(p.marks.reduce((b,m,i)=>Math.abs(m[0]-t)<Math.abs(p.marks[b][0]-t)?i:b,0),1);if(!p.marks.length)delete W.paths[sel];changed()}
+$('pDel').onclick=()=>{remember();M.players=M.players.filter(p=>p.id!=sel);M.events=M.events.filter(e=>e.player!=sel&&e.to!=sel);if(M.hero==sel)M.hero=M.players[0]?.id||null;delete W.paths[sel];sel=null;changed()}
+$('evType').onchange=evShow
+$('evAdd').onclick=()=>{const t=r2(now());if(t<M.t0-.05||t>M.t1+.05)return say('This time is outside the start and end you chose.',true);const e={t:clamp(t,M.t0,M.t1),type:$('evType').value,player:sel};if(!$('evTo').hidden){if(!$('evTo').value)return say('Add the player who receives it first.',true);e.to=$('evTo').value}if(!$('evTarget').hidden){e.target=$('evTarget').value;e.result=$('evResult').value}if($('evLeft').checked)e.left=true;remember();M.events.push(e);changed()}
+$('make').onclick=guard(async()=>{await save();let r;try{r=await api(`moments/${M.id}/scene`,'POST',{preview:true})}catch(e){if(e.status!=409)throw e;if(!confirm(`scenes/${M.id}.json already exists. Replace it? Changes made to that file by hand are lost.`))return;r=await api(`moments/${M.id}/scene`,'POST',{preview:true,replace:true})}
+  if(r.warnings.length)say('Saved, with notes: '+r.warnings.join('; '),true);else say('Scene saved. Drawing a preview.');poll()})
+$('watch').onclick=()=>{$('dlgV').src=`/api/preview/${M.id}?${Date.now()}`;$('dlg').showModal();$('dlgV').play()};$('dlgX').onclick=()=>$('dlg').close();$('dlg').onclose=()=>$('dlgV').pause()
+let polling=false
+async function poll(){if(polling)return;polling=true;try{for(;;){const j=await api('job'),mine=j.id==M?.id,run=j.state=='running';$('bar').hidden=!run;$('bar').value=j.progress;$('jobmsg').textContent=run?j.message:'';$('track').disabled=$('make').disabled=run
+  if(!run){if(mine&&j.state=='failed')say(j.message,true);if(mine&&j.state=='done'){if(j.kind=='analyse'){const r=await api('moments/'+M.id);A=r.analysis;W=r.world;say(j.message)}else{$('watch').hidden=false;$('watch').click()}lists()}break}await new Promise(r=>setTimeout(r,700))}}catch(e){say(e.message,true)}polling=false}
+
+async function open(id){const r=await api('moments/'+id);M=r.moment;A=r.analysis;W=r.world;sel=M.hero;mode=null;undo=[];V=null;$('home').hidden=true;$('edit').hidden=false;$('title').textContent=M.title;location.hash=id
+  $('fileTools').hidden=M.source.kind!='file';$('watch').hidden=!(await fetch('/api/preview/'+id,{headers:{Range:'bytes=0-1'}})).ok;lists();V=M.source.kind=='file'?fileVideo():await tubeVideo();if(V?.over){V.over.onpointerdown=overClick;V.over.oncontextmenu=e=>e.preventDefault();V.over.onpointermove=e=>over=evp(V.over,e);V.over.onpointerleave=()=>over=null}
+  if((await api('job')).state=='running')poll()}
+async function home(){S=await api('start');M=null;V=null;$('screen').replaceChildren();$('edit').hidden=true;$('home').hidden=false;history.replaceState(0,'',' ')
+  const opt=(i,a,f=x=>x)=>$(i).replaceChildren(...a.map(v=>el('option',{value:v,textContent:f(v)})))
+  opt('pLook',Object.keys(S.looks),k=>S.looks[k].name);opt('pKit',['',...Object.keys(S.kits)],k=>k?k.replace(/_/g,' '):'their usual kit');opt('stadium',S.stadiums,k=>k.replace(/_/g,' '));opt('evTarget',S.targets);opt('evType',['touch',...S.kicks,...S.moves],words)
+  $('list').replaceChildren(...S.moments.map(m=>el('li',{},el('button',{textContent:m.title,onclick:guard(()=>open(m.id))}))))
+  document.forms.new?.video.replaceChildren(el('option',{value:'',textContent:'None'}),...S.videos.map(v=>el('option',{value:v,textContent:v})))}
+$('new').onsubmit=guard(async e=>{e.preventDefault();const f=new FormData($('new')),d=Object.fromEntries(f);if(!d.link==!d.video)return say(d.link?'Choose a link or a file, not both.':'Paste a YouTube link or choose a video file.',true)
+  let base=d.title.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40)||'moment',id=base,n=2;while(S.moments.some(m=>m.id==id))id=base+'_'+n++
+  await api('moments','POST',{...d,id});$('new').reset();await home();await open(id)})
+$('back').onclick=guard(async()=>{await save();await home()})
+;(function loop(){if(M&&!$('edit').hidden){$('now').textContent=now().toFixed(2)+' s';if(V)$('play').textContent=V.paused()?'Play':'Pause';drawPitch();drawOver();drawLine()}requestAnimationFrame(loop)})()
+guard(async()=>{const h=location.hash.slice(1);await home();if(S.moments.some(m=>m.id==h))await open(h)})()
+</script>
+</html>
